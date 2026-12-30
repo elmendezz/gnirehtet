@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Gnirehtet elmendezz
+GenericName=Reverse tethering por adb
+Comment=El teléfono usa la Internet del PC por cable USB (relay Rust + GUI)
+Exec=gnirehtet
+Icon=gnirehtet-elmendezz
+Terminal=false
+Categories=Network;Utility;
+Keywords=adb;usb;tethering;gnirehtet;android;
+StartupNotify=true

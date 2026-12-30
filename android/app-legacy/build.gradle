@@ -1,0 +1,32 @@
+plugins {
+    id "com.android.application"
+}
+
+// App separada para Android viejos (API 21-25): sin AndroidX ni Compose,
+// solo framework Views, para que quepa y arranque en hardware antiguo.
+android {
+    namespace "com.elmendezz.gnirehtet.legacy"
+    compileSdk 34
+
+    defaultConfig {
+        archivesBaseName = "gnirehtet-legacy"
+        applicationId "com.elmendezz.gnirehtet.legacy"
+        minSdk 21
+        targetSdk 28
+        versionCode 100
+        versionName "3.0.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation project(":core")
+}

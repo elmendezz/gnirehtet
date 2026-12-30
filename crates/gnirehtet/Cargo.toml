@@ -1,0 +1,32 @@
+[package]
+name = "gnirehtet"
+version = "3.0.0"
+authors = ["Romain Vimont <rom@rom1v.com>", "elmendezz"]
+edition = "2021"
+license = "Apache-2.0"
+description = "Reverse tethering over adb (Rust relay + GUI), fork of Genymobile gnirehtet"
+
+[[bin]]
+name = "gnirehtet"
+path = "src/main.rs"
+
+[features]
+default = ["gui"]
+gui = ["dep:eframe", "dep:egui"]
+
+[dependencies]
+relaylib = { path = "../relaylib" }
+log = "0.4"
+chrono = "0.4"
+ctrlc = { version = "3.0", features = ["termination"] }
+eframe = { version = "0.29", optional = true }
+egui = { version = "0.29", optional = true }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+wintun = "0.2"
