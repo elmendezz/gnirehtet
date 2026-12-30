@@ -1,122 +1,123 @@
 # Gnirehtet · elmendezz
 
-Reverse tethering por `adb`: el teléfono usa la conexión a Internet del PC
-al que está enchufado por USB. Sin root.
+Reverse tethering over `adb`: the phone uses the Internet connection of the
+PC it is plugged into over USB. No root required.
 
-Fork de [Gnirehtet](https://github.com/Genymobile/gnirehtet) (Genymobile,
-Apache License 2.0 — ver `LICENSE` y `NOTICE`; la licencia permite
-redistribuir versiones modificadas, incluido renombrar el paquete).
+Fork of [Gnirehtet](https://github.com/Genymobile/gnirehtet) (Genymobile,
+Apache License 2.0 — see `LICENSE` and `NOTICE`; the license allows
+redistributing modified versions, including renaming the package).
 
-## Qué cambia respecto al original
+## What changed compared to the original
 
-- **PC entero en Rust**: el relay (heredado de `relay-rust`), la CLI y una
-  **GUI de escritorio** (`eframe`/`egui`) en un único binario `gnirehtet`.
-  Sin argumentos se abre la GUI.
-- **Supervisor de auto-conexión/reconexión**: vigila los dispositivos por
-  adb cada 2 s. Al activar un dispositivo («Conectar» en la GUI, o `run`/
-  `autorun` en CLI) instala la app correcta, abre el túnel y arranca el
-  cliente; si el cable/adb se corta, al volver a aparecer repite todo el
-  proceso (backoff 5–30 s). La app Android además reconecta sola el túnel
-  con el relay y fuerza la reconexión inmediata cuando cambia la red
-  subyacente (Wi-Fi ↔ datos).
-- **App Android con GUI** (antes solo notificación):
-  - `app/` — **moderna**, paquete `com.elmendezz.gnirehtet`, API 26+,
-    Compose + **Material 3 / Material You** (color dinámico en API 31+):
-    estado, conectar/desconectar, estadísticas de subida/bajada, tiempo
-    de conexión y selector de DNS/rutas. En el centro lateral derecho hay un
-    **blob animado** (gira y cambia de forma sin parar) con la cabeza de
-    Android en el centro; la versión legacy incluye un icono girando.
-  - `app-legacy/` — **separada para Android viejos**, paquete
-    `com.elmendezz.gnirehtet.legacy`, API 21–25, solo Views del framework
-    (sin AndroidX/Compose): misma funcionalidad básica, ligera.
-  - El núcleo VPN (`core/`) es Java porque la API `VpnService` lo exige;
-    todo lo demás (relay, CLI, GUI de PC) es Rust.
-- Target SDK 34 en la app moderna (permiso y tipo de foreground service
-  `specialUse` correctos para Android 14), notificación que abre la GUI.
+- **The PC side is entirely Rust**: the relay (inherited from `relay-rust`),
+  the CLI and a **desktop GUI** (`eframe`/`egui`) in a single `gnirehtet`
+  binary. With no arguments it opens the GUI.
+- **Auto-connect/reconnect supervisor**: watches adb devices every 2 s. When
+  a device is activated ("Connect" in the GUI, or `run`/`autorun` on the
+  CLI) it installs the right app, opens the tunnel and starts the client;
+  if the cable/adb drops, it repeats the whole process when the device
+  comes back (backoff 5–30 s). The Android app also reconnects its tunnel
+  to the relay by itself and forces an immediate reconnect when the
+  underlying network changes (Wi-Fi ↔ mobile data).
+- **Android app with a GUI** (notification only before):
+  - `app/` — **modern**, package `com.elmendezz.gnirehtet`, API 26+,
+    Compose + **Material 3 / Material You** (dynamic color on API 31+):
+    status, connect/disconnect, upload/download statistics, connection
+    time and a DNS/routes selector. At the lateral center-right there is an
+    **animated blob** (it spins and morphs continuously, filled with the
+    secondary color), no outline. The legacy app has a spinning icon.
+  - `app-legacy/` — **separate app for old Android**, package
+    `com.elmendezz.gnirehtet.legacy`, API 21–25, plain framework Views
+    (no AndroidX/Compose): the same basic features, lightweight.
+  - The VPN kernel (`core/`) is Java because the `VpnService` API requires
+    it; everything else (relay, CLI, PC GUI) is Rust.
+- Target SDK 34 in the modern app (correct `specialUse` foreground-service
+  permission and type for Android 14), notification that opens the GUI.
 
-## Adaptador virtual (la PC accede al teléfono)
+## Virtual adapter (the PC accesses the phone)
 
-Con `-v` / `--virt` (o la casilla en la GUI) el PC crea una interfaz virtual
-(`gnirehtet0` en Linux, Wintun en Windows) con la IP **10.0.0.3** y una ruta
-`10.0.0.0/24` hacia ella. El teléfono escucha en **10.0.0.2**, así que
-cualquier programa del PC puede acceder al móvil (`ping 10.0.0.2`, o un
-servidor que corra en el teléfono en `http://10.0.0.2:PUERTO`) **aunque el
-móvil no tenga Wi-Fi ni datos**: todo el tráfico va por el cable USB.
-El relay desvía los paquetes destinados a 10.0.0.3 a la interfaz virtual y
-inyecta los de la PC hacia el teléfono dentro del mismo túnel.
+With `-v` / `--virt` (or the GUI checkbox) the PC creates a virtual
+interface (`gnirehtet0` on Linux, Wintun on Windows) with IP **10.0.0.3**
+and a route `10.0.0.0/24` toward it. The phone listens on **10.0.0.2**, so
+any program on the PC can access the phone (`ping 10.0.0.2`, or a server
+running on the phone at `http://10.0.0.2:PORT`) **even with no Wi-Fi or
+mobile data on the phone**: all traffic goes over the USB cable.
+The relay diverts packets destined to 10.0.0.3 to the virtual interface and
+injects the PC's packets toward the phone through the same tunnel.
 
 ```
-gnirehtet run -v        # requiere root/sudo en Linux, administrador en Windows
+gnirehtet run -v        # needs root/sudo on Linux, administrator on Windows
 ```
 
-## Windows (todo Rust)
+## Windows (all Rust)
 
 ```powershell
-cargo build --release   # con el toolchain MSVC de Rust para Windows
-# copia wintun.dll (dist/windows/) junto a gnirehtet.exe y ejecútalo como administrador
-.\gnirehtet.exe run -v  # adaptador virtual Wintun + GUI con `.\gnirehtet.exe`
+cargo build --release   # with Rust's MSVC toolchain for Windows
+# copy wintun.dll (dist/windows/) next to gnirehtet.exe and run it as administrator
+.\gnirehtet.exe run -v  # Wintun virtual adapter + GUI with `.\gnirehtet.exe`
 ```
 
-El adaptador usa el driver firmado Wintun (WireGuard) cargado desde
-`wintun.dll` junto al exe; la IP/ruta se configuran con `netsh` por el
-binario Rust. Ver `dist/windows/LEEME-WINDOWS.txt`.
+The adapter uses the signed Wintun driver (WireGuard) loaded from
+`wintun.dll` next to the exe; the IP/route are configured with `netsh` by
+the Rust binary. See `dist/windows/README-WINDOWS.txt`.
 
-## Uso
+## Usage
 
-### GUI (recomendado)
+### GUI (recommended)
 
 ```
-cargo run --release            # o ./gnirehtet sin argumentos
+cargo run --release            # or ./gnirehtet with no arguments
 ```
 
-Pulsa «Conectar» en tu dispositivo y deja el relay activo. El supervisor
-mantiene la conexión (reconectar tras desconexiones de cable/adb).
+Click "Connect" on your device and keep the relay active. The supervisor
+keeps the connection up (reconnecting after cable/adb drops).
 
-### CLI (compatible con el gnirehtet original)
+### CLI (compatible with the original gnirehtet)
 
 ```
 gnirehtet gui
-gnirehtet run [serial] [-d DNS] [-r RUTAS] [-p PUERTO]
+gnirehtet run [serial] [-d DNS] [-r ROUTES] [-p PORT]
 gnirehtet autorun
 gnirehtet install|uninstall|reinstall|start|stop|restart|tunnel|relay [serial]
 ```
 
-Si no se pasa serial y hay un solo dispositivo adb, se usa ese. El APK a
-instalar se elige solo según el SDK del dispositivo (moderno ≥26,
-legacy <26). Rutas de búsqueda del APK: `GNIREHTET_APK` /
-`GNIREHTET_APK_LEGACY`, junto al binario, o compilándolo con Gradle
+If no serial is given and exactly one adb device is online, that one is
+used. The APK to install is chosen automatically by the device SDK
+(modern ≥26, legacy <26). APK search paths: `GNIREHTET_APK` /
+`GNIREHTET_APK_LEGACY`, next to the binary, in
+`<prefix>/share/gnirehtet-elmendezz/`, or built with Gradle
 (`android/app/build/outputs/apk/debug/gnirehtet-debug.apk`, etc.).
 
-## Instalación en el sistema
+## System installation
 
 Linux (Debian/Ubuntu): `sudo apt install ./dist/gnirehtet-elmendezz_3.0.0_amd64.deb`
-(o `sudo ./packaging/install.sh`, que usa `/usr/local`). Instala el binario
-en `bin/gnirehtet`, las APKs en `share/gnirehtet-elmendezz/`, el icono en
-`share/icons/hicolor/` y una entrada de menú «Gnirehtet elmendezz».
-Desinstalar: `sudo apt remove gnirehtet-elmendezz` o `packaging/uninstall.sh`.
+(or `sudo ./packaging/install.sh`, which uses `/usr/local`). It installs
+the binary to `bin/gnirehtet`, the APKs to `share/gnirehtet-elmendezz/`,
+the icon to `share/icons/hicolor/` and a "Gnirehtet elmendezz" menu entry.
+Uninstall: `sudo apt remove gnirehtet-elmendezz` or `packaging/uninstall.sh`.
 
-Windows: instalador Inno Setup en `packaging/windows/gnirehtet.iss`
-(compilarlo en Windows con Inno Setup, junto a `gnirehtet.exe` y `wintun.dll`).
+Windows: Inno Setup installer in `packaging/windows/gnirehtet.iss`
+(build it on Windows with Inno Setup, next to `gnirehtet.exe` and `wintun.dll`).
 
-El icono de la app (PC y Android) se genera con `packaging/generate-icons.py`
-(fuente vectorial en `assets/icon.svg`); en Windows el `.ico` va embebido
-en el exe vía `build.rs`.
+The app icon (PC and Android) is generated with `packaging/generate-icons.py`
+(vector source in `assets/icon.svg`); on Windows the `.ico` is embedded
+into the exe via `build.rs`.
 
-## Compilación
+## Build
 
-Requisitos: Rust estable, JDK 21, Android SDK platform 34.
+Requirements: stable Rust, JDK 21, Android SDK platform 34.
 
 ```bash
 # PC (relay + CLI + GUI)
 cargo build --release
 
-# Android (ambas apps)
+# Android (both apps)
 cd android
 ./gradlew :app:assembleDebug :app-legacy:assembleDebug
 ```
 
-## Notas
+## Notes
 
-- Solo se retransmite TCP/UDP IPv4 (igual que el original; ICMP no pasa).
-- Probado en un Galaxy A03 (SM-A032F, Android 14): con el Wi-Fi del
-  teléfono desactivado, la navegación sale por el cable USB hacia el PC.
+- Only TCP/UDP IPv4 traffic is relayed (same as the original; ICMP does not pass).
+- Tested on a Galaxy A03 (SM-A032F, Android 14): with the phone's Wi-Fi
+  disabled, browsing goes out over the USB cable through the PC.

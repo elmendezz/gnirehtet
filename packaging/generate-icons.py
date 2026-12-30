@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera el icono de la app (PNG por tamaños, .ico para Windows) con Pillow."""
+"""Generates the app icon (PNG sizes, .ico for Windows) with Pillow."""
 import math
 import struct
 from pathlib import Path

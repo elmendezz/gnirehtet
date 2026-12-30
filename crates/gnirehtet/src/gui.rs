@@ -1,5 +1,5 @@
-//! GUI de escritorio (egui/eframe, Rust puro): dispositivos adb, conexión
-//! automática con reconexión (supervisor), relay integrado y log en vivo.
+//! Desktop GUI (egui/eframe, pure Rust): adb devices, automatic
+//! connection with reconnection (supervisor), built-in relay and live log.
 
 use crate::adb;
 use crate::logger;
@@ -45,15 +45,15 @@ impl GuiApp {
         shared.set_port(port);
         std::thread::spawn(move || {
             shared.set_relay_running(true);
-            log::info!("Relay escuchando en el puerto {}…", port);
+            log::info!("Relay listening on port {}…", port);
             let result = if virt {
                 match crate::virt::start_virt() {
                     Ok(ch) => {
-                        log::info!("Adaptador virtual activo: acceso PC -> teléfono en {}", crate::virt::PHONE_IP);
+                        log::info!("Virtual adapter active: PC access to the phone at {}", crate::virt::PHONE_IP);
                         relaylib::relay_with_virt(port, ch.to_relay, ch.from_relay)
                     }
                     Err(e) => {
-                        log::error!("Adaptador virtual no disponible: {} (sigo sin él)", e);
+                        log::error!("Virtual adapter unavailable: {} (continuing without it)", e);
                         relaylib::relay(port)
                     }
                 }
@@ -61,8 +61,8 @@ impl GuiApp {
                 relaylib::relay(port)
             };
             match result {
-                Ok(()) => log::info!("Relay detenido"),
-                Err(e) => log::error!("Relay detenido con error: {}", e),
+                Ok(()) => log::info!("Relay stopped"),
+                Err(e) => log::error!("Relay stopped with error: {}", e),
             }
             shared.set_relay_running(false);
         });
@@ -75,10 +75,10 @@ impl GuiApp {
         let routes = self.routes_text.clone();
         std::thread::spawn(move || {
             let name = match op {
-                Op::Install => "instalar",
-                Op::Start => "iniciar",
-                Op::Stop => "detener",
-                Op::Restart => "reiniciar",
+                Op::Install => "install",
+                Op::Start => "start",
+                Op::Stop => "stop",
+                Op::Restart => "restart",
             };
             log::info!("{}: {}…", name, serial);
             let result: Result<String, String> = (|| {
@@ -121,7 +121,7 @@ impl GuiApp {
                     }
                 }
                 Err(e) => {
-                    shared.set_message(&serial, &format!("error al {}: {}", name, e));
+                    shared.set_message(&serial, &format!("error on {}: {}", name, e));
                     log::error!("{} {}: {}", serial, name, e);
                 }
             }
@@ -139,12 +139,12 @@ impl eframe::App for GuiApp {
         egui::TopBottomPanel::top("top").show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.heading("Gnirehtet · elmendezz");
-                ui.label("reverse tethering por adb (Rust)");
+                ui.label("reverse tethering over adb (Rust)");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if snap.relay_running {
-                        ui.label(egui::RichText::new("relay: activo").color(egui::Color32::from_rgb(80, 200, 120)));
+                        ui.label(egui::RichText::new("relay: active").color(egui::Color32::from_rgb(80, 200, 120)));
                     } else {
-                        ui.label(egui::RichText::new("relay: detenido").color(egui::Color32::from_rgb(230, 120, 90)));
+                        ui.label(egui::RichText::new("relay: stopped").color(egui::Color32::from_rgb(230, 120, 90)));
                     }
                 });
             });
@@ -153,8 +153,8 @@ impl eframe::App for GuiApp {
         if self.show_logs {
             egui::TopBottomPanel::bottom("logs").resizable(true).default_height(190.0).show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Registro").strong());
-                    if ui.button("Limpiar").clicked() {
+                    ui.label(egui::RichText::new("Log").strong());
+                    if ui.button("Clear").clicked() {
                         if let Ok(mut q) = logger::LOG_LINES.lock() {
                             q.clear();
                         }
@@ -171,18 +171,18 @@ impl eframe::App for GuiApp {
 
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.label("Puerto del relay:");
+                ui.label("Relay port:");
                 if ui.text_edit_singleline(&mut self.port_text).changed() {
                     if let Ok(p) = self.port_text.trim().parse::<u16>() {
                         self.shared.set_port(p);
                     }
                 }
-                if ui.button("Reiniciar relay").clicked() {
-                    log::warn!("El relay en curso sigue en su puerto; reinicia la app para cambiarlo");
+                if ui.button("Restart relay").clicked() {
+                    log::warn!("The running relay stays on its port; restart the app to change it");
                 }
-                ui.checkbox(&mut self.auto_connect, "auto-conexión / reconexión");
-                ui.checkbox(&mut self.virt, "adaptador virtual (PC accede al teléfono en 10.0.0.2)");
-                if ui.button("Ocultar registro").clicked() {
+                ui.checkbox(&mut self.auto_connect, "auto-connect / reconnect");
+                ui.checkbox(&mut self.virt, "virtual adapter (PC accesses the phone at 10.0.0.2)");
+                if ui.button("Hide log").clicked() {
                     self.show_logs = !self.show_logs;
                 }
             });
@@ -191,23 +191,23 @@ impl eframe::App for GuiApp {
                 if ui.text_edit_singleline(&mut self.dns_text).changed() {
                     self.shared.set_dns(self.dns_text.clone());
                 }
-                ui.label("(vacío = 8.8.8.8)");
+                ui.label("(empty = 8.8.8.8)");
             });
             ui.horizontal(|ui| {
                 ui.label("Rutas:");
                 if ui.text_edit_singleline(&mut self.routes_text).changed() {
                     self.shared.set_routes(self.routes_text.clone());
                 }
-                ui.label("(vacío = todo el tráfico)");
+                ui.label("(empty = all traffic)");
             });
 
             ui.separator();
-            ui.label(egui::RichText::new("Dispositivos adb").strong());
-            ui.label("Pulsa «Conectar» en un dispositivo y el supervisor lo mantendrá conectado: instala la app correcta (moderna/legacy según su Android), abre el túnel y reconecta tras cortes de cable o adb.");
+            ui.label(egui::RichText::new("adb devices").strong());
+            ui.label("Click \"Connect\" on a device and the supervisor will keep it connected: it installs the right app (modern/legacy by Android version), opens the tunnel and reconnects after cable/adb drops.");
             ui.separator();
 
             if snap.devices.is_empty() {
-                ui.label("Sin dispositivos. Conecta uno por USB con depuración adb activada…");
+                ui.label("No devices. Connect one over USB with adb debugging enabled…");
             }
             for dev in &snap.devices {
                 let serial = dev.serial.clone();
@@ -225,16 +225,16 @@ impl eframe::App for GuiApp {
                             ui.label(format!("Android {}", v));
                         }
                         if let Some(sdk) = dev.sdk {
-                            ui.label(format!("API {} ({})", sdk, if sdk < 26 { "legacy" } else { "moderna" }));
+                            ui.label(format!("API {} ({})", sdk, if sdk < 26 { "legacy" } else { "modern" }));
                         }
                         ui.label(&dev.state);
                     });
                     ui.horizontal(|ui| {
                         if dev.wanted {
-                            ui.label(egui::RichText::new("auto: activado").color(egui::Color32::from_rgb(80, 200, 120)));
+                            ui.label(egui::RichText::new("auto: on").color(egui::Color32::from_rgb(80, 200, 120)));
                         }
                         if dev.started {
-                            ui.label(egui::RichText::new("cliente iniciado").color(egui::Color32::from_rgb(80, 200, 120)));
+                            ui.label(egui::RichText::new("client started").color(egui::Color32::from_rgb(80, 200, 120)));
                         }
                         if !dev.message.is_empty() {
                             ui.label(&dev.message);
@@ -242,16 +242,16 @@ impl eframe::App for GuiApp {
                     });
                     ui.horizontal(|ui| {
                         let enabled = dev.state == "device";
-                        if ui.add_enabled(enabled, egui::Button::new("Conectar")).clicked() {
+                        if ui.add_enabled(enabled, egui::Button::new("Connect")).clicked() {
                             self.run_op(serial.clone(), Op::Start);
                         }
-                        if ui.add_enabled(enabled, egui::Button::new("Instalar app")).clicked() {
+                        if ui.add_enabled(enabled, egui::Button::new("Install app")).clicked() {
                             self.run_op(serial.clone(), Op::Install);
                         }
-                        if ui.add_enabled(enabled, egui::Button::new("Reiniciar")).clicked() {
+                        if ui.add_enabled(enabled, egui::Button::new("Restart")).clicked() {
                             self.run_op(serial.clone(), Op::Restart);
                         }
-                        if ui.add_enabled(enabled, egui::Button::new("Detener")).clicked() {
+                        if ui.add_enabled(enabled, egui::Button::new("Stop")).clicked() {
                             self.run_op(serial.clone(), Op::Stop);
                         }
                     });
@@ -259,7 +259,7 @@ impl eframe::App for GuiApp {
             }
         });
 
-        // Aplica el checkbox a la sesión del supervisor.
+        // Applies the checkbox to the supervisor session.
         if self.auto_connect != snap.auto_connect {
             self.shared.set_auto_connect(self.auto_connect);
         }

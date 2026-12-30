@@ -128,8 +128,8 @@ impl TunnelServer {
 }
 
 impl TunnelServer {
-    /// Inyecta un paquete IP crudo del PC (adaptador virtual) hacia el último cliente.
-    /// Devuelve false si no hay teléfono conectado.
+    /// Injects a raw IP packet from the PC (virtual adapter) to the newest client.
+    /// Returns false when no phone is connected.
     pub fn inject_packet(&mut self, selector: &mut Selector, raw: &[u8]) -> bool {
         match self.clients.last() {
             Some(client) => {

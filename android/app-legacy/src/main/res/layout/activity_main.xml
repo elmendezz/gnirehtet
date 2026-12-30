@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Reverse tethering por USB para Android 5.0–7.1"
+            android:text="Reverse tethering over USB for Android 5.0–7.1"
             android:textSize="14sp" />
 
         <FrameLayout
@@ -41,7 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Desconectado"
+            android:text="Disconnected"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -57,20 +57,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Conectar por USB" />
+            android:text="Connect over USB" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Servidor DNS"
+            android:text="DNS server"
             android:textStyle="bold" />
 
         <EditText
             android:id="@+id/dns"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="8.8.8.8 (vacío = Google)"
+            android:hint="8.8.8.8 (empty = Google)"
             android:inputType="text"
             android:singleLine="true" />
 
@@ -78,7 +78,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Rutas (vacío = todo el tráfico)"
+            android:text="Routes (empty = all traffic)"
             android:textStyle="bold" />
 
         <EditText
@@ -93,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Abre la app Gnirehtet en el PC (Rust), enchufa el cable y pulsa Conectar. Si se corta la conexión, se reconecta solo."
+            android:text="Open the Gnirehtet app on the PC (Rust), plug in the cable and tap Connect. If the connection drops, it reconnects by itself."
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

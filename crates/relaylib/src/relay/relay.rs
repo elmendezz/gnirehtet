@@ -75,7 +75,7 @@ impl Relay {
         loop {
             retry_on_intr!({
                 let timeout_seconds = max(0, next_cleaning_deadline - Local::now().timestamp());
-                // Con adaptador virtual, despertar a menudo para drenar el canalinject.
+                // With the virtual adapter, wake up often to drain the inject channel.
                 let timeout = if self.virt_inject.is_some() {
                     Some(Duration::from_millis(200))
                 } else {
@@ -94,7 +94,7 @@ impl Relay {
                 selector.run_handlers(&events);
             }
 
-            // Paquetes del adaptador virtual del PC hacia el teléfono.
+            // Packets from the PC's virtual adapter toward the phone.
             if let Some(rx) = &self.virt_inject {
                 let mut injected = 0usize;
                 loop {

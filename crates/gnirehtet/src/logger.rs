@@ -7,7 +7,7 @@ use std::sync::Mutex;
 static LOGGER: SimpleLogger = SimpleLogger;
 const THRESHOLD: LevelFilter = LevelFilter::Info;
 
-/// Últimas líneas de log, para pintarlas en la GUI.
+/// Latest log lines, to render them in the GUI.
 pub static LOG_LINES: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 const MAX_LINES: usize = 500;
 
@@ -29,7 +29,7 @@ pub fn snapshot() -> Vec<String> {
 
 pub struct SimpleLogger;
 
-/// Solo nuestros targets: sin esto, winit/zbus (eframe) inundan el log de la GUI.
+/// Only our targets: without this, winit/zbus (eframe) flood the GUI log.
 fn target_allowed(target: &str) -> bool {
     const PREFIXES: &[&str] = &[
         "gnirehtet",

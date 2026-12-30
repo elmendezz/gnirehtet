@@ -73,7 +73,7 @@ public class Notifier {
             createNotificationChannel();
         }
         if (Build.VERSION.SDK_INT >= 34 && context.getApplicationInfo().targetSdkVersion >= 34) {
-            // Android 14: tipo explícito (debe coincidir con el manifiesto: specialUse)
+            // Android 14: explicit type (must match the manifest: specialUse)
             context.startForeground(NOTIFICATION_ID, createNotification(false),
                     android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {

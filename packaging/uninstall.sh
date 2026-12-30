@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Desinstala Gnirehtet elmendezz del sistema. Uso: sudo ./packaging/uninstall.sh
+# Uninstalls Gnirehtet elmendezz from the system. Usage: sudo ./packaging/uninstall.sh
 set -euo pipefail
 
 PREFIX="${PREFIX:-/usr/local}"
@@ -21,4 +21,4 @@ if [[ -z "$DESTDIR" ]]; then
     gtk-update-icon-cache -q "$PREFIX/share/icons/hicolor" >/dev/null 2>&1 || true
 fi
 
-echo "Desinstalado Gnirehtet elmendezz de $PREFIX"
+echo "Uninstalled Gnirehtet elmendezz from $PREFIX"

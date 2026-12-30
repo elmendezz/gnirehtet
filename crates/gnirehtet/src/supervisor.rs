@@ -1,10 +1,10 @@
-//! Supervisor: vigila los dispositivos por adb cada 2 s.
-//! Para cada dispositivo que el usuario ha activado («Conectar» en la GUI, o todos en
-//! `autorun` de la CLI): si aparece/conecta, instala el APK correcto (moderno/legacy según
-//! su SDK), abre el túnel `adb reverse` y arranca el cliente; si desaparece, marca el
-//! estado y al volver a aparecer repite todo el proceso. Los fallos reintentan con
-//! backoff (5 s, 10 s, 15 s… hasta 30 s). La reconexión del túnel ya abierto la hace la
-//! propia app Android (PersistentRelayTunnel), así que esto cubre cortes de cable/adb.
+//! Supervisor: watches adb devices every 2 s.
+//! For each device the user activated ("Connect" in the GUI, or all of them in
+//! CLI `autorun`): when it appears/connects, installs the right APK (modern/legacy by
+//! SDK), opens the `adb reverse` tunnel and starts the client; if it disappears, marks it
+//! down and repeats the whole process when it comes back. Failures retry with
+//! backoff (5 s, 10 s, 15 s… up to 30 s). Reconnecting an already open tunnel is done by
+//! the Android app itself (PersistentRelayTunnel), so this covers cable/adb drops.
 
 use crate::adb;
 use std::collections::{HashMap, HashSet};
@@ -156,12 +156,12 @@ fn tick(shared: &Arc<Shared>) {
     let found = match adb::list_devices() {
         Ok(d) => d,
         Err(e) => {
-            log::warn!("Supervisor: no se pudo listar dispositivos: {}", e);
+            log::warn!("Supervisor: could not list devices: {}", e);
             return;
         }
     };
 
-    // Actualiza la lista pública de dispositivos.
+    // Updates the public device list.
     {
         let mut g = shared.inner.lock().unwrap();
         let mut next: Vec<DeviceInfo> = Vec::new();
@@ -186,7 +186,7 @@ fn tick(shared: &Arc<Shared>) {
         g.devices = next;
     }
 
-    // Enriquece todos los dispositivos en línea con su versión de Android/SDK (una vez).
+    // Enriches every online device with its Android/SDK version (once).
     {
         let to_fill: Vec<String> = {
             let g = shared.inner.lock().unwrap();
@@ -225,13 +225,13 @@ fn tick(shared: &Arc<Shared>) {
                 g.started.remove(serial)
             };
             if was_started {
-                log::warn!("Supervisor: {} se desconectó; se reintentará al volver", serial);
+                log::warn!("Supervisor: {} disconnected; will retry when it returns", serial);
             }
-            shared.set_message(serial, "desconectado por adb, esperando reconexión…");
+            shared.set_message(serial, "disconnected over adb, waiting to reconnect…");
             continue;
         }
 
-        // Enriquece con versión de Android/SDK si aún no los tenemos.
+        // Enrich with the Android/SDK version if we don't have it yet.
         {
             let needs = {
                 let g = shared.inner.lock().unwrap();
@@ -255,7 +255,7 @@ fn tick(shared: &Arc<Shared>) {
             continue;
         }
 
-        // Backoff entre intentos fallidos.
+        // Backoff between failed attempts.
         {
             let g = shared.inner.lock().unwrap();
             if let (Some(last), Some(n)) = (g.last_attempt.get(serial), g.attempts.get(serial)) {
@@ -268,7 +268,7 @@ fn tick(shared: &Arc<Shared>) {
         match try_start(shared, serial, port, &dns, &routes) {
             Ok(msg) => {
                 log::info!("Supervisor: {}", msg);
-                shared.mark_started(serial, true, "cliente iniciado, túnel activo");
+                shared.mark_started(serial, true, "client started, tunnel active");
             }
             Err(e) => {
                 let n = {
@@ -281,7 +281,7 @@ fn tick(shared: &Arc<Shared>) {
                     g.last_attempt.insert(serial.clone(), Instant::now());
                     n
                 };
-                shared.set_message(serial, &format!("error (intento {}), reintentando…", n));
+                shared.set_message(serial, &format!("error (attempt {}), retrying…", n));
                 log::error!("Supervisor: {}: {}", serial, e);
             }
         }
@@ -294,10 +294,10 @@ fn try_start(shared: &Arc<Shared>, serial: &str, port: u16, dns: &str, routes: &
     let routes_opt = (!routes.trim().is_empty()).then(|| routes.trim());
     adb::start_client(serial, dns_opt, routes_opt)?;
     let _ = shared;
-    Ok(format!("{} iniciado ({})", serial, ready))
+    Ok(format!("{} started ({})", serial, ready))
 }
 
-/// CLI `autorun`: activa todos los dispositivos que vayan apareciendo.
+/// CLI `autorun`: activates every device that shows up.
 pub fn activate_all_discovered(shared: &Arc<Shared>) {
     if let Ok(devs) = adb::list_devices() {
         for d in devs {

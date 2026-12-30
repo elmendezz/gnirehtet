@@ -1,2 +1,2 @@
-Gnirehtet del PC y las apps Android de este proyecto derivan de Gnirehtet de Genymobile (https://github.com/Genymobile/gnirehtet), bajo Apache License 2.0. Ver LICENSE.
-El paquete Android original com.genymobile.gnirehtet fue renombrado a com.elmendezz.gnirehtet (permitido por Apache-2.0, que permite redistribuir versiones modificadas manteniendo este aviso y la licencia).
+Gnirehtet's PC relay and this project's Android apps derive from Genymobile's Gnirehtet (https://github.com/Genymobile/gnirehtet), under the Apache License 2.0. See LICENSE.
+The original Android package com.genymobile.gnirehtet was renamed to com.elmendezz.gnirehtet (allowed by Apache-2.0, which permits redistributing modified versions while keeping this notice and the license).

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Construye el .deb de Gnirehtet elmendezz en dist/.
-# Uso: ./packaging/build-deb.sh   (necesita dist/gnirehtet y las APKs en dist/)
+# Builds the Gnirehtet elmendezz .deb into dist/.
+# Usage: ./packaging/build-deb.sh   (needs dist/gnirehtet and the APKs in dist/)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,5 +23,5 @@ sed "s/^Version:.*/Version: $VERSION/; s/^Architecture:.*/Architecture: $ARCH/" 
 
 mkdir -p "$ROOT/dist"
 dpkg-deb --build --root-owner-group "$STAGE" "$ROOT/dist/$PKG_NAME.deb"
-echo "Creado: dist/$PKG_NAME.deb"
-echo "Instalar con: sudo apt install ./dist/$PKG_NAME.deb"
+echo "Created: dist/$PKG_NAME.deb"
+echo "Install with: sudo apt install ./dist/$PKG_NAME.deb"

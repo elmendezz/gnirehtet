@@ -275,7 +275,7 @@ impl Client {
         }
     }
 
-    /// Escribe un paquete IP crudo del PC hacia este cliente (adaptador virtual).
+    /// Writes a raw IP packet from the PC to this client (virtual adapter).
     pub fn send_raw_to_client(&mut self, selector: &mut Selector, raw: &[u8]) -> io::Result<()> {
         if raw.len() <= self.network_to_client.remaining() {
             self.network_to_client.read_from(raw);
@@ -326,7 +326,7 @@ impl Client {
                 if self.virt_egress.is_some()
                     && packet.ipv4_header_data().destination() == crate::VIRT_PC_IP =>
             {
-                // Paquete del teléfono destinado al PC (adaptador virtual): se entrega tal cual.
+                // Packet from the phone destined to the PC (virtual adapter): deliver as-is.
                 let raw = packet.raw().to_vec();
                 if let Some(tx) = &self.virt_egress {
                     let _ = tx.send(raw);

@@ -24,7 +24,7 @@ import com.elmendezz.gnirehtet.VpnConfiguration;
 
 import java.util.Locale;
 
-/** GUI sencilla con Views del framework (sin AndroidX) para Android 5.0–7.1. */
+/** Simple framework-Views GUI (no AndroidX) for Android 5.0–7.1. */
 public class MainActivity extends Activity {
 
     private static final int VPN_REQUEST_CODE = 0;
@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         toggleButton = findViewById(R.id.toggle);
         dnsView = findViewById(R.id.dns);
         routesView = findViewById(R.id.routes);
-        // Icono lateral girando continuamente (versión legacy del blob animado).
+        // Side icon spinning continuously (legacy version of the animated blob).
         ImageView blob = findViewById(R.id.blobIcon);
         ObjectAnimator spin = ObjectAnimator.ofFloat(blob, "rotation", 0f, 360f);
         spin.setDuration(12000);
@@ -133,17 +133,17 @@ public class MainActivity extends Activity {
 
         boolean running = !GnirehtetService.STATE_STOPPED.equals(state);
         if (GnirehtetService.STATE_CONNECTED.equals(state)) {
-            statusView.setText("Conectado al relay del PC");
+            statusView.setText("Connected to the PC relay");
         } else if (GnirehtetService.STATE_DISCONNECTED.equals(state)) {
-            statusView.setText("VPN activa · relay desconectado (reintentando…)");
+            statusView.setText("VPN active · relay disconnected (retrying…)");
         } else if (GnirehtetService.STATE_CONNECTING.equals(state)) {
-            statusView.setText("Conectando…");
+            statusView.setText("Connecting…");
         } else {
-            statusView.setText("Desconectado");
+            statusView.setText("Disconnected");
         }
         statsView.setText(String.format(Locale.US,
-                "Subida al PC: %s\nBajada del PC: %s", fmt(up), fmt(down)));
-        toggleButton.setText(running ? "Desconectar" : "Conectar por USB");
+                "Upload to PC: %s\nDownload from PC: %s", fmt(up), fmt(down)));
+        toggleButton.setText(running ? "Disconnect" : "Connect over USB");
     }
 
     private static String fmt(long n) {

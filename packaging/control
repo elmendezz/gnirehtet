@@ -6,7 +6,7 @@ Architecture: amd64
 Maintainer: elmendezz
 Depends: libc6 (>= 2.34), libx11-6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libegl1, libgl1, libfontconfig1
 Description: Gnirehtet elmendezz — reverse tethering por adb (Rust)
- El teléfono usa la conexión a Internet del PC al que está enchufado por
- USB, y con -v la PC puede acceder al teléfono (10.0.0.2) como adaptador
- virtual. Incluye el relay Rust, la GUI de escritorio, la CLI y las apps
- Android (moderna y legacy). Fork de Gnirehtet de Genymobile (Apache-2.0).
+ The phone uses the PC's Internet connection over the USB cable it is
+ plugged into; with -v the PC can also access the phone (10.0.0.2) as a
+ virtual adapter. Includes the Rust relay, desktop GUI, CLI and the
+ Android apps (modern and legacy). Fork of Genymobile's Gnirehtet (Apache-2.0).

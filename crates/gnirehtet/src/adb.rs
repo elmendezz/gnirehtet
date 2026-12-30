@@ -1,6 +1,6 @@
-//! Operaciones adb compartidas por la CLI, el supervisor y la GUI.
-//! Paquete moderno: com.elmendezz.gnirehtet (API 26+)
-//! Paquete legacy:  com.elmendezz.gnirehtet.legacy (API 21-25)
+//! adb operations shared by the CLI, the supervisor and the GUI.
+//! Modern package: com.elmendezz.gnirehtet (API 26+)
+//! Legacy package:  com.elmendezz.gnirehtet.legacy (API 21-25)
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ pub const MODERN_PKG: &str = "com.elmendezz.gnirehtet";
 pub const LEGACY_PKG: &str = "com.elmendezz.gnirehtet.legacy";
 pub const BRIDGE_CLASS: &str = "com.elmendezz.gnirehtet.BridgeActivity";
 pub const REQUIRED_VERSION_CODE: &str = "100";
-/// API 26 es el mínimo de la app moderna.
+/// API 26 is the minimum for the modern app.
 pub const MODERN_MIN_SDK: u32 = 26;
 
 #[derive(Debug, Clone)]
@@ -41,7 +41,7 @@ fn adb_args(serial: Option<&str>, args: &[&str]) -> Vec<String> {
     v
 }
 
-/// Ejecuta adb y devuelve su salida. Err(String) incluye la salida para poder mostrarla en la GUI.
+/// Runs adb and returns its output. Err(String) includes the output so the GUI can show it.
 pub fn run_adb(serial: Option<&str>, args: &[&str]) -> Result<String, String> {
     let adb = adb_path();
     let full = adb_args(serial, args);
@@ -63,7 +63,7 @@ pub fn run_adb(serial: Option<&str>, args: &[&str]) -> Result<String, String> {
                 ))
             }
         }
-        Err(e) => Err(format!("No se pudo ejecutar '{}': {}", adb, e)),
+        Err(e) => Err(format!("Could not run '{}': {}", adb, e)),
     }
 }
 
@@ -172,7 +172,7 @@ pub fn apk_candidates(legacy: bool) -> Vec<PathBuf> {
     }
     for base in bases {
         v.push(base.join(plain));
-        // Instalación de sistema: /usr/local/share/gnirehtet-elmendezz/ o /usr/share/...
+        // System install: /usr/local/share/gnirehtet-elmendezz/ or /usr/share/...
         v.push(
             base.join("share")
                 .join("gnirehtet-elmendezz")
@@ -190,9 +190,9 @@ pub fn find_apk(legacy: bool) -> Result<PathBuf, String> {
             return Ok(c);
         }
     }
-    let what = if legacy { "legacy (API<26)" } else { "moderna (API>=26)" };
+    let what = if legacy { "legacy (API<26)" } else { "modern (API>=26)" };
     Err(format!(
-        "No encuentro el APK {} ({}). Compila la app Android o coloca el APK junto al binario, o define GNIREHTET_APK{}",
+        "Cannot find the {} APK ({}). Build the Android app or place the APK next to the binary, or set GNIREHTET_APK{}",
         what,
         apk_candidates(legacy)
             .iter()
@@ -222,7 +222,7 @@ pub fn must_install(serial: &str, pkg: &str) -> Result<bool, String> {
 pub fn install_apk(serial: &str, legacy: bool) -> Result<String, String> {
     let apk = find_apk(legacy)?;
     let apk_str = apk.to_string_lossy().to_string();
-    log::info!("Instalando cliente {} en {}…", if legacy { "legacy" } else { "moderno" }, serial);
+    log::info!("Installing {} client on {}…", if legacy { "legacy" } else { "modern" }, serial);
     run_adb(Some(serial), &["install", "-r", &apk_str])
 }
 
@@ -266,8 +266,8 @@ pub fn start_client(serial: &str, dns_servers: Option<&str>, routes: Option<&str
 }
 
 pub fn stop_client(serial: &str) -> Result<String, String> {
-    // El paquete instalado puede ser el moderno o el legacy según el dispositivo;
-    // se intenta el que toca según su SDK (si no está, adb no falla de forma grave).
+    // The installed package may be the modern or the legacy one, depending on the device;
+    // try the matching one by SDK (adb will not hard-fail if it is not installed).
     let pkg = package_for_serial(serial);
     let action = format!("{}.STOP", pkg);
     let component = format!("{}/{}", pkg, BRIDGE_CLASS);
@@ -277,7 +277,7 @@ pub fn stop_client(serial: &str) -> Result<String, String> {
     )
 }
 
-/// Deja el dispositivo listo: instala/actualiza el APK que toca y abre el túnel `adb reverse`.
+/// Gets the device ready: installs/updates the right APK and opens the `adb reverse` tunnel.
 pub fn ensure_ready(serial: &str, port: u16) -> Result<String, String> {
     let sdk = device_sdk(serial);
     let legacy = is_legacy_sdk(sdk);
@@ -288,9 +288,9 @@ pub fn ensure_ready(serial: &str, port: u16) -> Result<String, String> {
     }
     tunnel(serial, port)?;
     Ok(format!(
-        "{} ({}): SDK {}, paquete {}",
+        "{} ({}): SDK {}, package {}",
         serial,
-        if legacy { "legacy" } else { "moderno" },
+        if legacy { "legacy" } else { "modern" },
         sdk.map(|s| s.to_string()).unwrap_or_else(|| "?".into()),
         pkg
     ))

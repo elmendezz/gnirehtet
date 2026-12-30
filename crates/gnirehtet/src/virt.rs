@@ -1,13 +1,13 @@
-//! Adaptador virtual del PC: una interfaz TUN/Wintun `10.0.0.3/24`.
+//! PC virtual adapter: a TUN/Wintun interface `10.0.0.3/24`.
 //!
-//! El teléfono escucha en `10.0.0.2` (dirección de su VpnService). Con la ruta
-//! `10.0.0.0/24` apuntando a esta interfaz, cualquier programa del PC puede
-//! acceder al teléfono (pings, servidores que corran en el móvil en 10.0.0.2)
-//! aunque el móvil no tenga Wi-Fi ni datos: el tráfico va por el cable USB
-//! (túnel adb + relay), igual que el acceso a Internet del teléfono.
+//! The phone listens on `10.0.0.2` (its VpnService address). With the route
+//! `10.0.0.0/24` pointing at this interface, any program on the PC can
+//! access the phone (pings, servers running on the phone at 10.0.0.2)
+//! even with no Wi-Fi or mobile data on the phone: traffic goes over the USB cable
+//! (adb tunnel + relay), just like the phone's Internet access.
 //!
-//! Requiere privilegios: root/CAP_NET_ADMIN en Linux, administrador al
-//! instalar el driver Wintun en Windows (primera vez).
+//! Needs privileges: root/CAP_NET_ADMIN on Linux, administrator when
+//! installing the Wintun driver on Windows (first time).
 
 use std::sync::mpsc;
 use std::thread;
@@ -17,8 +17,8 @@ pub const PHONE_IP: &str = "10.0.0.2";
 pub const SUBNET: &str = "10.0.0.0/24";
 
 /// Canales hacia/desde el relay:
-/// - `to_relay`: paquetes leídos del adaptador virtual (PC -> teléfono)
-/// - `from_relay`: paquetes del teléfono destinados a la IP virtual del PC
+/// - `to_relay`: packets read from the virtual adapter (PC -> phone)
+/// - `from_relay`: packets from the phone destined to the PC's virtual IP
 pub struct VirtChannels {
     pub to_relay: mpsc::Receiver<Vec<u8>>,
     pub from_relay: mpsc::Sender<Vec<u8>>,
@@ -35,7 +35,7 @@ pub fn start_virt() -> Result<VirtChannels, String> {
     }
     #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     {
-        Err("adaptador virtual no soportado en este sistema".into())
+        Err("virtual adapter not supported on this system".into())
     }
 }
 
@@ -65,7 +65,7 @@ where
         match from_relay_rx.recv() {
             Ok(packet) => write_packet(&packet),
             Err(_) => {
-                log::debug!("virt({}): canal cerrado", label2);
+                log::debug!("virt({}): channel closed", label2);
                 break;
             }
         }
@@ -82,11 +82,11 @@ fn run_cmd(program: &str, args: &[&str]) -> Result<(), String> {
     let status = std::process::Command::new(program)
         .args(args)
         .status()
-        .map_err(|e| format!("no se pudo ejecutar {}: {}", program, e))?;
+        .map_err(|e| format!("could not run {}: {}", program, e))?;
     if status.success() {
         Ok(())
     } else {
-        Err(format!("{} {} falló ({})", program, args.join(" "), status))
+        Err(format!("{} {} failed ({})", program, args.join(" "), status))
     }
 }
 
@@ -102,7 +102,7 @@ fn start_virt_linux() -> Result<VirtChannels, String> {
         .read(true)
         .write(true)
         .open("/dev/net/tun")
-        .map_err(|e| format!("no se pudo abrir /dev/net/tun: {} (¿sin permisos?)", e))?;
+        .map_err(|e| format!("could not open /dev/net/tun: {} (permission denied?)", e))?;
 
     // TUNSETIFF
     unsafe {
@@ -115,20 +115,20 @@ fn start_virt_linux() -> Result<VirtChannels, String> {
         let rc = libc::ioctl(tun.as_raw_fd(), libc::TUNSETIFF, &ifr);
         if rc != 0 {
             return Err(format!(
-                "TUNSETIFF falló ({}): hace falta root o CAP_NET_ADMIN (prueba con sudo)",
+                "TUNSETIFF failed ({}): needs root or CAP_NET_ADMIN (try sudo)",
                 std::io::Error::last_os_error()
             ));
         }
     }
 
-    // Direccionamiento y ruta (iproute2). Si la interfaz ya existía, se tolera el error.
+    // Addressing and route (iproute2). If the interface already existed, the error is tolerated.
     let _ = run_cmd("ip", &["addr", "flush", "dev", TUN_NAME]);
     run_cmd("ip", &["addr", "add", &format!("{}/24", PC_IP), "dev", TUN_NAME])?;
     run_cmd("ip", &["link", "set", "dev", TUN_NAME, "up"])?;
     let _ = run_cmd("ip", &["route", "del", SUBNET, "dev", TUN_NAME]);
     run_cmd("ip", &["route", "add", SUBNET, "dev", TUN_NAME])?;
 
-    log::info!("Adaptador virtual {} creado: {} (teléfono en {})", TUN_NAME, PC_IP, PHONE_IP);
+    log::info!("Virtual adapter {} created: {} (phone at {})", TUN_NAME, PC_IP, PHONE_IP);
 
     let mut reader = tun.try_clone().map_err(|e| e.to_string())?;
     let mut writer = tun;
@@ -157,11 +157,11 @@ fn run_cmd(program: &str, args: &[&str]) -> Result<(), String> {
     let status = std::process::Command::new(program)
         .args(args)
         .status()
-        .map_err(|e| format!("no se pudo ejecutar {}: {}", program, e))?;
+        .map_err(|e| format!("could not run {}: {}", program, e))?;
     if status.success() {
         Ok(())
     } else {
-        Err(format!("{} {} falló ({})", program, args.join(" "), status))
+        Err(format!("{} {} failed ({})", program, args.join(" "), status))
     }
 }
 
@@ -170,12 +170,12 @@ fn start_virt_windows() -> Result<VirtChannels, String> {
     use std::sync::Arc;
 
     const ADAPTER_NAME: &str = "gnirehtet";
-    // GUID estable para que Windows reutilice la misma interfaz entre ejecuciones.
+    // Stable GUID so Windows reuses the same interface between runs.
     let guid = u128::from_ne_bytes([
         0x3f, 0x9a, 0x71, 0x2c, 0x8e, 0x4d, 0x11, 0xed, 0x9a, 0x5c, 0x3a, 0x7d, 0x21, 0xf0, 0x6b, 0x44,
     ]);
 
-    // wintun.dll (driver firmado de WireGuard) junto al exe si existe; si no, búsqueda del sistema.
+    // wintun.dll (WireGuard's signed driver) next to the exe if present; otherwise system search.
     let wintun = unsafe {
         let beside_exe = std::env::current_exe()
             .ok()
@@ -185,28 +185,28 @@ fn start_virt_windows() -> Result<VirtChannels, String> {
             _ => wintun::load(),
         }
     }
-    .map_err(|e| format!("no se pudo cargar wintun.dll: {} (debe estar junto a gnirehtet.exe)", e))?;
+    .map_err(|e| format!("could not load wintun.dll: {} (it must sit next to gnirehtet.exe)", e))?;
 
     let adapter = match wintun::Adapter::open(&wintun, ADAPTER_NAME) {
         Ok(a) => a,
         Err(_) => wintun::Adapter::create(&wintun, "gnirehtet", ADAPTER_NAME, Some(guid))
-            .map_err(|e| format!("Adapter::create Wintun: {:?} (¿ejecutando como administrador?)", e))?,
+            .map_err(|e| format!("Adapter::create Wintun: {:?} (running as administrator?)", e))?,
     };
     let session = Arc::new(
         adapter
             .start_session(wintun::MIN_RING_CAPACITY)
             .map_err(|e| format!("start_session Wintun: {:?}", e))?,
     );
-    // El adaptador debe vivir lo que viva el proceso (las sesiones cuelgan de él).
+    // The adapter must live as long as the process (sessions hang off it).
     std::mem::forget(adapter);
 
-    // IP + ruta hacia el teléfono. Requiere administrador la primera vez.
+    // IP + route toward the phone. Needs administrator the first time.
     let _ = run_cmd("netsh", &["interface", "ipv4", "delete", "address", &format!("name={}", ADAPTER_NAME), PC_IP]);
     run_cmd("netsh", &["interface", "ipv4", "set", "address", &format!("name={}", ADAPTER_NAME), "static", PC_IP, "255.255.255.0"])?;
     let _ = run_cmd("netsh", &["interface", "ipv4", "delete", "route", SUBNET, "interface=gnirehtet"]);
     run_cmd("netsh", &["interface", "ipv4", "add", "route", SUBNET, &format!("interface={}", ADAPTER_NAME)])?;
 
-    log::info!("Adaptador virtual Wintun {} creado: {} (teléfono en {})", ADAPTER_NAME, PC_IP, PHONE_IP);
+    log::info!("Wintun virtual adapter {} created: {} (phone at {})", ADAPTER_NAME, PC_IP, PHONE_IP);
 
     let reader_session = session.clone();
     Ok(spawn_bridge(

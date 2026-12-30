@@ -1,5 +1,5 @@
-//! Adaptador virtual: paquetes PC->teléfono inyectados y paquetes
-//! teléfono->PC (destino 10.0.0.3) desviados al canal de salida.
+//! Virtual adapter: injected PC->phone packets and
+//! phone->PC packets (destined to 10.0.0.3) diverted to the output channel.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -29,13 +29,13 @@ fn virt_bidirectional_packet_flow() {
     });
     std::thread::sleep(Duration::from_millis(300));
 
-    // Cliente "teléfono": se conecta y consume el id de 4 bytes.
+    // "Phone" client: connects and consumes the 4-byte id.
     let mut phone = TcpStream::connect(("127.0.0.1", port)).expect("connect");
     phone.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
     let mut id = [0u8; 4];
     phone.read_exact(&mut id).expect("client id");
 
-    // Teléfono -> PC (ICMP echo hacia 10.0.0.3): debe salir por egress.
+    // Phone -> PC (ICMP echo toward 10.0.0.3): must exit via egress.
     let to_pc = ipv4_packet(1, [10, 0, 0, 2], [10, 0, 0, 3], &[8, 0, 0, 0, 0, 1, 0, 1]);
     phone.write_all(&to_pc).unwrap();
     let got = egress_rx
@@ -43,7 +43,7 @@ fn virt_bidirectional_packet_flow() {
         .expect("packet to PC virt channel");
     assert_eq!(got, to_pc);
 
-    // PC -> teléfono (TCP hacia 10.0.0.2): debe llegar crudo al cliente.
+    // PC -> phone (TCP toward 10.0.0.2): must arrive raw at the client.
     let to_phone = ipv4_packet(6, [10, 0, 0, 3], [10, 0, 0, 2], &[0u8; 20]);
     inject_tx.send(to_phone.clone()).unwrap();
     let mut buf = vec![0u8; to_phone.len()];

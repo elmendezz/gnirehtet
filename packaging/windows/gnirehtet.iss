@@ -1,7 +1,7 @@
-; Instalador Inno Setup para Gnirehtet elmendezz (Windows, todo Rust).
-; Compilar en Windows: abre este .iss con Inno Setup y pulsa Compile.
-; Antes deja junto a este script: gnirehtet.exe, wintun.dll, gnirehtet.apk, gnirehtet-legacy.apk
-; (gnirehtet.exe se obtiene con: cargo build --release)
+; Inno Setup installer for Gnirehtet elmendezz (Windows, all Rust).
+; Build on Windows: open this .iss with Inno Setup and press Compile.
+; First place next to this script: gnirehtet.exe, wintun.dll, gnirehtet.apk, gnirehtet-legacy.apk
+; (gnirehtet.exe comes from: cargo build --release)
 
 #define MyAppName "Gnirehtet elmendezz"
 #define MyAppVersion "3.0.0"
@@ -26,10 +26,10 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Languages]
-Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "english"
 
 [Tasks]
-Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"; GroupDescription: "Accesos:"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
 
 [Files]
 Source: "{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -42,4 +42,4 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Abrir Gnirehtet elmendezz (como administrador para el adaptador virtual)"; Flags: nowait postinstall skipifsilent runascurrentuser
+Filename: "{app}\{#MyAppExeName}"; Description: "Launch Gnirehtet elmendezz (as administrator for the virtual adapter)"; Flags: nowait postinstall skipifsilent runascurrentuser

@@ -24,13 +24,13 @@ pub fn relay(port: u16) -> io::Result<()> {
     Relay::new(port).run()
 }
 
-/// IP del PC en el adaptador virtual (el teléfono es 10.0.0.2, ver android).
+/// The PC's IP on the virtual adapter (the phone is 10.0.0.2, see android).
 pub const VIRT_PC_IP: u32 = 0x0A00_0003;
 pub const VIRT_PHONE_IP: u32 = 0x0A00_0002;
 
-/// Relay con adaptador virtual bidireccional:
-/// - `inject_rx`: paquetes IP crudos leídos del PC (tun) hacia el teléfono.
-/// - `egress_tx`: paquetes IP crudos del teléfono destinados a la IP virtual del PC.
+/// Relay with a bidirectional virtual adapter:
+/// - `inject_rx`: raw IP packets read from the PC (tun) toward the phone.
+/// - `egress_tx`: raw IP packets from the phone destined to the PC's virtual IP.
 pub fn relay_with_virt(
     port: u16,
     inject_rx: std::sync::mpsc::Receiver<Vec<u8>>,

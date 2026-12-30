@@ -5,12 +5,12 @@ fn main() {
 
 #[cfg(windows)]
 fn embed_icon() {
-    // Embebe el icono en gnirehtet.exe (solo compilando en Windows, donde está rc.exe).
+    // Embeds the icon into gnirehtet.exe (only when building on Windows, where rc.exe lives).
     let target = std::env::var("TARGET").unwrap_or_default();
     if target.contains("windows") {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("assets/icon.ico");
-        res.compile().expect("no se pudo embeber el icono");
+        res.compile().expect("failed to embed the icon");
     }
 }
 

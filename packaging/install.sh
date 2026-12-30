@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala Gnirehtet elmendezz en el sistema (binario + APKs + icono + entrada de menú).
+# Installs Gnirehtet elmendezz on the system (binary + APKs + icon + menu entry).
 # Uso: sudo ./packaging/install.sh
 # Variables: PREFIX (def. /usr/local), DESTDIR (para staging/empaquetado),
 #            BINARIO / APK_MODERNO / APK_LEGACY para rutas alternativas.
@@ -11,7 +11,7 @@ PREFIX="${PREFIX:-/usr/local}"
 DESTDIR="${DESTDIR:-}"
 
 if [[ -z "$DESTDIR" && $EUID -ne 0 ]]; then
-    echo "Necesito root para instalar en $PREFIX (reintentando con sudo)..."
+    echo "I need root to install into $PREFIX (retrying with sudo)..."
     exec sudo "$0" "$@"
 fi
 
@@ -22,7 +22,7 @@ APK_MODERNO="${APK_MODERNO:-$ROOT/dist/gnirehtet.apk}"
 APK_LEGACY="${APK_LEGACY:-$ROOT/dist/gnirehtet-legacy.apk}"
 [[ -f "$APK_LEGACY" ]] || APK_LEGACY="$ROOT/android/app-legacy/build/outputs/apk/debug/gnirehtet-legacy-debug.apk"
 
-[[ -x "$BIN_SRC" ]] || { echo "ERROR: no encuentro el binario en $BIN_SRC (compila con: cargo build --release)"; exit 1; }
+[[ -x "$BIN_SRC" ]] || { echo "ERROR: binary not found at $BIN_SRC (build it first: cargo build --release)"; exit 1; }
 
 install -Dm755 "$BIN_SRC" "$DESTDIR$PREFIX/bin/gnirehtet"
 install -dm755 "$DESTDIR$PREFIX/share/gnirehtet-elmendezz"
@@ -30,17 +30,17 @@ install -Dm644 "$APK_MODERNO" "$DESTDIR$PREFIX/share/gnirehtet-elmendezz/gnireht
 if [[ -f "$APK_LEGACY" ]]; then
     install -Dm644 "$APK_LEGACY" "$DESTDIR$PREFIX/share/gnirehtet-elmendezz/gnirehtet-legacy.apk"
 else
-    echo "AVISO: sin APK legacy ($APK_LEGACY); los Android viejos no tendrán app que instalar"
+    echo "WARNING: no legacy APK ($APK_LEGACY); old Android devices will have no app to install"
 fi
 
-# Icono (PNG por tamaños + SVG escalable)
+# Icon (PNG sizes + scalable SVG)
 for d in "$SCRIPT_DIR"/icons/hicolor/*/apps/*.png; do
     size_dir="$(basename "$(dirname "$(dirname "$d")")")"
     install -Dm644 "$d" "$DESTDIR$PREFIX/share/icons/hicolor/$size_dir/apps/gnirehtet-elmendezz.png"
 done
 install -Dm644 "$ROOT/assets/icon.svg" "$DESTDIR$PREFIX/share/icons/hicolor/scalable/apps/gnirehtet-elmendezz.svg"
 
-# Entrada de menú/aplicaciones
+# Menu/applications entry
 install -Dm644 "$SCRIPT_DIR/gnirehtet-elmendezz.desktop" "$DESTDIR$PREFIX/share/applications/gnirehtet-elmendezz.desktop"
 
 if [[ -z "$DESTDIR" ]]; then
@@ -48,6 +48,6 @@ if [[ -z "$DESTDIR" ]]; then
     gtk-update-icon-cache -q "$PREFIX/share/icons/hicolor" >/dev/null 2>&1 || true
 fi
 
-echo "Instalado: $PREFIX/bin/gnirehtet"
-echo "Lánzalo desde el menú de aplicaciones o con: gnirehtet"
-echo "Adaptador virtual (PC->teléfono): sudo gnirehtet run -v   (en Linux requiere root)"
+echo "Installed: $PREFIX/bin/gnirehtet"
+echo "Launch it from the app menu or with: gnirehtet"
+echo "Virtual adapter (PC->phone): sudo gnirehtet run -v   (on Linux it needs root)"

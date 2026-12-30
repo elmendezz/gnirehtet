@@ -103,9 +103,9 @@ private fun GnirehtetTheme(content: @Composable () -> Unit) {
 
 
 /**
- * Blob orgánico en el centro lateral (borde derecho, sangrando fuera de la pantalla):
- * gira continuamente cambiando de forma, muy redondeado, sin contorno,
- * relleno con el color secundario del tema Material 3.
+ * Organic blob at the lateral center (right edge, bleeding off-screen):
+ * spinning continuously and morphing, very rounded, outline-free,
+ * filled with the Material 3 secondary color.
  */
 @Composable
 private fun AndroidBlob(modifier: Modifier = Modifier) {
@@ -220,10 +220,10 @@ private fun GnirehtetScreen() {
 
     val running = state != GnirehtetService.STATE_STOPPED
     val (dot, statusText) = when (state) {
-        GnirehtetService.STATE_CONNECTED -> Color(0xFF2E7D32) to "Conectado al relay del PC"
-        GnirehtetService.STATE_DISCONNECTED -> Color(0xFFEF6C00) to "VPN activa · relay desconectado (reintentando…)"
-        GnirehtetService.STATE_CONNECTING -> Color(0xFFEF6C00) to "Conectando…"
-        else -> Color(0xFF9E9E9E) to "Desconectado"
+        GnirehtetService.STATE_CONNECTED -> Color(0xFF2E7D32) to "Connected to the PC relay"
+        GnirehtetService.STATE_DISCONNECTED -> Color(0xFFEF6C00) to "VPN active · relay disconnected (retrying…)"
+        GnirehtetService.STATE_CONNECTING -> Color(0xFFEF6C00) to "Connecting…"
+        else -> Color(0xFF9E9E9E) to "Disconnected"
     }
 
     Scaffold(
@@ -246,17 +246,17 @@ private fun GnirehtetScreen() {
                         Text(statusText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                     if (running && since > 0) {
-                        Text("Tiempo conectado: ${fmtDuration(now - since)}", style = MaterialTheme.typography.bodyMedium)
+                        Text("Time connected: ${fmtDuration(now - since)}", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Desde: ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(since))}",
+                            "Since: ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(since))}",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text("↑ Subida al PC: ${fmtBytes(up)}", style = MaterialTheme.typography.bodyMedium)
-                    Text("↓ Bajada del PC: ${fmtBytes(down)}", style = MaterialTheme.typography.bodyMedium)
+                    Text("↑ Upload to PC: ${fmtBytes(up)}", style = MaterialTheme.typography.bodyMedium)
+                    Text("↓ Download from PC: ${fmtBytes(down)}", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "El tráfico del teléfono sale por el cable USB hacia tu PC. " +
-                            "Si se corta el cable o se cierra el relay, se reconecta solo.",
+                        "Phone traffic leaves over the USB cable to your PC. " +
+                            "If the cable drops or the relay closes, it reconnects by itself.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -264,38 +264,38 @@ private fun GnirehtetScreen() {
 
             if (running) {
                 Button(onClick = { GnirehtetService.stop(context) }, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                    Text("Desconectar", style = MaterialTheme.typography.titleMedium)
+                    Text("Disconnect", style = MaterialTheme.typography.titleMedium)
                 }
             } else {
                 Button(onClick = { connect() }, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) {
-                    Text("Conectar por USB", style = MaterialTheme.typography.titleMedium)
+                    Text("Connect over USB", style = MaterialTheme.typography.titleMedium)
                 }
             }
 
-            Text("Servidor DNS", style = MaterialTheme.typography.titleSmall)
+            Text("DNS server", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SuggestionChip(onClick = { dns = "8.8.8.8" }, label = { Text("Google · 8.8.8.8") })
                 SuggestionChip(onClick = { dns = "1.1.1.1" }, label = { Text("Cloudflare · 1.1.1.1") })
             }
             OutlinedTextField(
                 value = dns, onValueChange = { dns = it },
-                label = { Text("DNS (vacío = 8.8.8.8)") }, singleLine = true,
+                label = { Text("DNS (empty = 8.8.8.8)") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = routes, onValueChange = { routes = it },
-                label = { Text("Rutas (vacío = todo el tráfico, ej. 192.168.1.0/24)") },
+                label = { Text("Routes (empty = all traffic, e.g. 192.168.1.0/24)") },
                 singleLine = true, modifier = Modifier.fillMaxWidth()
             )
             FilledTonalButton(onClick = {
                 Prefs.setDnsServers(context, dns.trim()); Prefs.setRoutes(context, routes.trim())
-            }, Modifier.fillMaxWidth()) { Text("Guardar ajustes") }
+            }, Modifier.fillMaxWidth()) { Text("Save settings") }
             OutlinedButton(onClick = { GnirehtetService.stop(context) }, Modifier.fillMaxWidth()) {
-                Text("Detener también desde el PC: usa «Detener» en la app de escritorio")
+                Text("Stop from the PC too: use \"Stop\" in the desktop app")
             }
             Spacer(Modifier.weight(1f))
             Text(
-                "Abre la app Gnirehtet en el PC (Rust), enchufa el cable y pulsa Conectar.",
+                "Open the Gnirehtet app on the PC (Rust), plug in the cable and tap Connect.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

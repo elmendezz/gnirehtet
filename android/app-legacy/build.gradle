@@ -2,8 +2,8 @@ plugins {
     id "com.android.application"
 }
 
-// App separada para Android viejos (API 21-25): sin AndroidX ni Compose,
-// solo framework Views, para que quepa y arranque en hardware antiguo.
+// Separate app for old Android (API 21-25): no AndroidX or Compose,
+// plain framework Views so it fits and runs on old hardware.
 android {
     namespace "com.elmendezz.gnirehtet.legacy"
     compileSdk 34
