@@ -4,9 +4,27 @@ plugins {
     id "org.jetbrains.kotlin.plugin.compose"
 }
 
+// Release signing: credentials live in signing/keystore.properties (gitignored, local only).
+def signingPropsFile = file("$rootDir/signing/keystore.properties")
+def signingProps = new Properties()
+if (signingPropsFile.exists()) {
+    signingProps.load(new FileInputStream(signingPropsFile))
+}
+
 android {
     namespace "com.elmendezz.gnirehtet"
     compileSdk 34
+
+    signingConfigs {
+        release {
+            if (signingPropsFile.exists()) {
+                storeFile file("$rootDir/${signingProps['storeFile']}")
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
 
     defaultConfig {
         // APK base name used by the PC binary when looking for the file to install.
@@ -19,6 +37,9 @@ android {
     }
     buildTypes {
         release {
+            if (signingPropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
         }
     }

@@ -3,3 +3,8 @@
 /android/.gradle
 /android/local.properties
 /dist
+
+# Signing keys/passwords: NEVER commit
+/signing/
+/android/signing/
+/build/

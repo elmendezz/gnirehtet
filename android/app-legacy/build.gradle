@@ -4,9 +4,28 @@ plugins {
 
 // Separate app for old Android (API 21-25): no AndroidX or Compose,
 // plain framework Views so it fits and runs on old hardware.
+
+// Release signing: credentials live in signing/keystore.properties (gitignored, local only).
+def signingPropsFile = file("$rootDir/signing/keystore.properties")
+def signingProps = new Properties()
+if (signingPropsFile.exists()) {
+    signingProps.load(new FileInputStream(signingPropsFile))
+}
+
 android {
     namespace "com.elmendezz.gnirehtet.legacy"
     compileSdk 34
+
+    signingConfigs {
+        release {
+            if (signingPropsFile.exists()) {
+                storeFile file("$rootDir/${signingProps['storeFile']}")
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
 
     defaultConfig {
         archivesBaseName = "gnirehtet-legacy"
@@ -18,12 +37,19 @@ android {
     }
     buildTypes {
         release {
+            if (signingPropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
         }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint {
+        // targetSdk 28 is intentional: this app targets old Android versions.
+        disable "ExpiredTargetSdkVersion"
     }
 }
 
